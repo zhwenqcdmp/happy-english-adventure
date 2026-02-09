@@ -1,0 +1,27 @@
+# 系统文件
+.DS_Store
+Thumbs.db
+*.log
+
+# 开发工具
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace
+
+# 打包输出
+App打包输出/
+ipa_build/
+*.apk
+*.app
+*.ipa
+
+# 临时文件
+node_modules/
+dist/
+build/
+*.tmp
+*.temp
+
+# 个人配置（包含敏感信息）
+config-personal.json

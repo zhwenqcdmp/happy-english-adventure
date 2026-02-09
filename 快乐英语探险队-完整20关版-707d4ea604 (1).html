@@ -1,0 +1,1554 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>快乐英语探险队 - 完整版（20关）</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            color: #667eea;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .offline-badge {
+            background: #10b981;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        /* 导航栏 */
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .nav-tab {
+            padding: 12px 24px;
+            border: none;
+            background: #e0e0e0;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        .nav-tab:hover {
+            background: #764ba2;
+            color: white;
+        }
+
+        .nav-tab.active {
+            background: #667eea;
+            color: white;
+            transform: scale(1.05);
+        }
+
+        /* 内容区域 */
+        .content-section {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .content-section h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        /* 关卡地图 */
+        .level-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .level-node {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            box-shadow: 0 5px 15px rgba(240, 147, 251, 0.3);
+        }
+
+        .level-node:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(240, 147, 251, 0.5);
+        }
+
+        .level-node.locked {
+            background: #ccc;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .level-node.completed {
+            background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
+            color: #333;
+        }
+
+        .level-node.active {
+            border: 3px solid #667eea;
+            transform: scale(1.05);
+        }
+
+        .level-number {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .level-name {
+            font-size: 0.9em;
+        }
+
+        .level-stars {
+            margin-top: 5px;
+            font-size: 1.2em;
+        }
+
+        /* 单词卡片 */
+        .word-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .word-card {
+            background: #f8f9fa;
+            border: 3px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .word-card:hover {
+            border-color: #667eea;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.2);
+        }
+
+        .word-card.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+            transform: scale(1.05);
+        }
+
+        .word-card.mastered {
+            border-color: #10b981;
+            opacity: 0.8;
+        }
+
+        .word-emoji {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .word-english {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .word-phonetic {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .word-chinese {
+            font-size: 1em;
+            color: #888;
+        }
+
+        /* 游戏区域 */
+        .game-area {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+        }
+
+        .game-question {
+            font-size: 1.5em;
+            text-align: center;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .game-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .game-option {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.2em;
+        }
+
+        .game-option:hover {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .game-option.correct {
+            background: #10b981;
+            color: white;
+            border-color: #10b981;
+        }
+
+        .game-option.wrong {
+            background: #ef4444;
+            color: white;
+            border-color: #ef4444;
+        }
+
+        /* 进度条 */
+        .progress-bar {
+            background: #e0e0e0;
+            border-radius: 10px;
+            height: 20px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            color: #666;
+            margin-bottom: 10px;
+        }
+
+        /* 家长端 */
+        .parent-dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .stat-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        /* 按钮样式 */
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .btn-success {
+            background: #10b981;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        /* 学习区域 */
+        .learning-area {
+            display: none;
+        }
+
+        .learning-area.active {
+            display: block;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.8em;
+            }
+
+            .level-map {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+
+            .word-grid {
+                grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            }
+
+            .game-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- 头部 -->
+        <div class="header">
+            <h1>🎮 快乐英语探险队</h1>
+            <p>适合小学生的趣味英语学习App</p>
+            <div class="offline-badge">✅ 完全离线可用</div>
+        </div>
+
+        <!-- 导航栏 -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="showSection('levels')">🗺️ 关卡地图</button>
+            <button class="nav-tab" onclick="showSection('learning')">📚 学习中心</button>
+            <button class="nav-tab" onclick="showSection('games')">🎮 游戏闯关</button>
+            <button class="nav-tab" onclick="showSection('grammar')">📖 语法练习</button>
+            <button class="nav-tab" onclick="showSection('parent')">👨‍👩‍👧 家长端</button>
+        </div>
+
+        <!-- 关卡地图 -->
+        <div id="levels" class="content-section active">
+            <h2>🗺️ 关卡地图</h2>
+            
+            <!-- 第一阶段：发音岛 -->
+            <h3 style="color: #667eea; margin: 20px 0 15px 0;">🏝️ 第一阶段：发音岛（关卡1-4）</h3>
+            <div class="level-map" id="level-map-1">
+            </div>
+
+            <!-- 第二阶段：魔法句子城堡 -->
+            <h3 style="color: #667eea; margin: 20px 0 15px 0;">🏰 第二阶段：魔法句子城堡（关卡5-7）</h3>
+            <div class="level-map" id="level-map-2">
+            </div>
+
+            <!-- 第三阶段：快乐小镇 -->
+            <h3 style="color: #667eea; margin: 20px 0 15px 0;">🏘️ 第三阶段：快乐小镇（关卡8-10）</h3>
+            <div class="level-map" id="level-map-3">
+            </div>
+
+            <!-- 第四阶段：单词动物园 -->
+            <h3 style="color: #667eea; margin: 20px 0 15px 0;">🦁 第四阶段：单词动物园（关卡11-15）</h3>
+            <div class="level-map" id="level-map-4">
+            </div>
+
+            <!-- 第五阶段：时间山谷 -->
+            <h3 style="color: #667eea; margin: 20px 0 15px 0;">⏰ 第五阶段：时间山谷（关卡16-18）</h3>
+            <div class="level-map" id="level-map-5">
+            </div>
+
+            <!-- 第六阶段：故事花园 -->
+            <h3 style="color: #667eea; margin: 20px 0 15px 0;">🌸 第六阶段：故事花园（关卡19-20）</h3>
+            <div class="level-map" id="level-map-6">
+            </div>
+        </div>
+
+        <!-- 学习中心 -->
+        <div id="learning" class="content-section">
+            <h2>📚 学习中心</h2>
+            
+            <div id="learning-content">
+                <p style="text-align: center; color: #666; font-size: 1.2em; margin: 50px 0;">
+                    请先选择一个关卡开始学习
+                </p>
+            </div>
+        </div>
+
+        <!-- 游戏闯关 -->
+        <div id="games" class="content-section">
+            <h2>🎮 游戏闯关</h2>
+            
+            <div id="game-content">
+                <p style="text-align: center; color: #666; font-size: 1.2em; margin: 50px 0;">
+                    请先选择一个关卡开始游戏
+                </p>
+            </div>
+        </div>
+
+        <!-- 语法练习 -->
+        <div id="grammar" class="content-section">
+            <h2>📖 语法练习</h2>
+            
+            <div id="grammar-content">
+                <p style="text-align: center; color: #666; font-size: 1.2em; margin: 50px 0;">
+                    请先选择一个关卡开始语法练习
+                </p>
+            </div>
+        </div>
+
+        <!-- 家长端 -->
+        <div id="parent" class="content-section">
+            <h2>👨‍👩‍👧 家长端</h2>
+            
+            <div class="parent-dashboard">
+                <div class="stat-card">
+                    <div class="stat-value" id="total-words">0</div>
+                    <div class="stat-label">已学单词</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="total-time">0</div>
+                    <div class="stat-label">学习时长（分钟）</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="completed-levels">0</div>
+                    <div class="stat-label">完成关卡</div>
+                </div>
+                
+                <div class="stat-card">
+                    <div class="stat-value" id="accuracy">0%</div>
+                    <div class="stat-label">正确率</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">📊 学习进度</h3>
+                <div class="progress-text" id="progress-text">总进度: 0%</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <h3 style="color: #667eea; margin-bottom: 15px;">🎯 关卡完成情况</h3>
+                <div id="level-progress" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px;">
+                </div>
+            </div>
+
+            <div style="margin-top: 30px; text-align: center;">
+                <button class="btn btn-secondary" onclick="resetProgress()">🔄 重置进度</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== 数据定义 ====================
+        
+        // 所有20个关卡的完整数据
+        const levelData = {
+            // 第一阶段：发音岛（关卡1-4）
+            1: {
+                name: "元音宝宝歌",
+                icon: "🎵",
+                words: [
+                    { english: "apple", phonetic: "/æ/", chinese: "苹果", emoji: "🍎" },
+                    { english: "cat", phonetic: "/kæt/", chinese: "猫", emoji: "🐱" },
+                    { english: "egg", phonetic: "/eg/", chinese: "鸡蛋", emoji: "🥚" },
+                    { english: "pen", phonetic: "/pen/", chinese: "钢笔", emoji: "🖊️" },
+                    { english: "pig", phonetic: "/pɪg/", chinese: "猪", emoji: "🐷" },
+                    { english: "dog", phonetic: "/dɒg/", chinese: "狗", emoji: "🐕" },
+                    { english: "cup", phonetic: "/kʌp/", chinese: "杯子", emoji: "☕" },
+                    { english: "cake", phonetic: "/keɪk/", chinese: "蛋糕", emoji: "🎂" },
+                    { english: "me", phonetic: "/miː/", chinese: "我", emoji: "👆" },
+                    { english: "go", phonetic: "/gəʊ/", chinese: "走", emoji: "🚶" }
+                ],
+                sentences: [
+                    { english: "I see an apple.", chinese: "我看到一个苹果。" },
+                    { english: "The cat is cute.", chinese: "这只猫很可爱。" },
+                    { english: "I have a pen.", chinese: "我有一支钢笔。" },
+                    { english: "The dog can run.", chinese: "狗会跑。" }
+                ],
+                grammar: {
+                    rule: "元音发音规则",
+                    examples: [
+                        "A - apple /æ/ (短音)",
+                        "A - cake /eɪ/ (长音)",
+                        "E - egg /e/ (短音)",
+                        "E - me /iː/ (长音)"
+                    ]
+                }
+            },
+
+            2: {
+                name: "辅音宝宝歌",
+                icon: "🎶",
+                words: [
+                    { english: "ball", phonetic: "/bɔːl/", chinese: "球", emoji: "⚽" },
+                    { english: "dad", phonetic: "/dæd/", chinese: "爸爸", emoji: "👨" },
+                    { english: "fish", phonetic: "/fɪʃ/", chinese: "鱼", emoji: "🐟" },
+                    { english: "girl", phonetic: "/gɜːl/", chinese: "女孩", emoji: "👧" },
+                    { english: "kite", phonetic: "/kaɪt/", chinese: "风筝", emoji: "🪁" },
+                    { english: "lion", phonetic: "/ˈlaɪən/", chinese: "狮子", emoji: "🦁" },
+                    { english: "mom", phonetic: "/mɒm/", chinese: "妈妈", emoji: "👩" },
+                    { english: "hat", phonetic: "/hæt/", chinese: "帽子", emoji: "🎩" },
+                    { english: "red", phonetic: "/red/", chinese: "红色", emoji: "🔴" },
+                    { english: "sun", phonetic: "/sʌn/", chinese: "太阳", emoji: "☀️" }
+                ],
+                sentences: [
+                    { english: "I have a ball.", chinese: "我有一个球。" },
+                    { english: "This is my dad.", chinese: "这是我的爸爸。" },
+                    { english: "The lion is big.", chinese: "狮子很大。" },
+                    { english: "Look at the red sun.", chinese: "看那红色的太阳。" }
+                ],
+                grammar: {
+                    rule: "辅音发音规则",
+                    examples: [
+                        "B - ball /b/ (爆破音)",
+                        "F - fish /f/ (摩擦音)",
+                        "S - sun /s/ (摩擦音)",
+                        "H - hat /h/ (送气音)"
+                    ]
+                }
+            },
+
+            3: {
+                name: "音节拆分",
+                icon: "🔤",
+                words: [
+                    { english: "cat", phonetic: "/kæt/", chinese: "猫", emoji: "🐱" },
+                    { english: "dog", phonetic: "/dɒg/", chinese: "狗", emoji: "🐕" },
+                    { english: "table", phonetic: "/ˈteɪbl/", chinese: "桌子", emoji: "🪑" },
+                    { english: "happy", phonetic: "/ˈhæpi/", chinese: "开心", emoji: "😊" },
+                    { english: "baby", phonetic: "/ˈbeɪbi/", chinese: "宝宝", emoji: "👶" },
+                    { english: "water", phonetic: "/ˈwɔːtə(r)/", chinese: "水", emoji: "💧" },
+                    { english: "computer", phonetic: "/kəmˈpjuːtə(r)/", chinese: "电脑", emoji: "💻" },
+                    { english: "banana", phonetic: "/bəˈnɑːnə/", chinese: "香蕉", emoji: "🍌" },
+                    { english: "elephant", phonetic: "/ˈelɪfənt/", chinese: "大象", emoji: "🐘" }
+                ],
+                sentences: [
+                    { english: "Table has two parts: ta-ble.", chinese: "桌子有两个音节。" },
+                    { english: "Happy: hap-py.", chinese: "开心：哈-皮。" },
+                    { english: "Computer: com-pu-ter.", chinese: "电脑：康-普-特。" },
+                    { english: "Banana: ba-na-na.", chinese: "香蕉：巴-纳-纳。" }
+                ],
+                grammar: {
+                    rule: "音节划分规则",
+                    examples: [
+                        "单音节：cat, dog",
+                        "双音节：ta-ble, hap-py",
+                        "三音节：com-pu-ter",
+                        "每个音节必须包含元音"
+                    ]
+                }
+            },
+
+            4: {
+                name: "字母组合",
+                icon: "🔗",
+                words: [
+                    { english: "sheep", phonetic: "/ʃiːp/", chinese: "绵羊", emoji: "🐑" },
+                    { english: "fish", phonetic: "/fɪʃ/", chinese: "鱼", emoji: "🐟" },
+                    { english: "shoe", phonetic: "/ʃuː/", chinese: "鞋子", emoji: "👟" },
+                    { english: "chicken", phonetic: "/ˈtʃɪkɪn/", chinese: "鸡", emoji: "🐔" },
+                    { english: "chair", phonetic: "/tʃeə(r)/", chinese: "椅子", emoji: "🪑" },
+                    { english: "thank you", phonetic: "/θæŋk juː/", chinese: "谢谢", emoji: "🙏" },
+                    { english: "sing", phonetic: "/sɪŋ/", chinese: "唱歌", emoji: "🎤" },
+                    { english: "king", phonetic: "/kɪŋ/", chinese: "国王", emoji: "👑" }
+                ],
+                sentences: [
+                    { english: "The sheep is white.", chinese: "绵羊是白色的。" },
+                    { english: "I like fish.", chinese: "我喜欢鱼。" },
+                    { english: "Thank you, teacher.", chinese: "谢谢你，老师。" },
+                    { english: "The king is happy.", chinese: "国王很开心。" }
+                ],
+                grammar: {
+                    rule: "字母组合发音",
+                    examples: [
+                        "SH - /ʃ/ (sheep, shoe)",
+                        "CH - /tʃ/ (chicken, chair)",
+                        "TH - /θ/ (thank, thin)",
+                        "ING - /ɪŋ/ (sing, king)"
+                    ]
+                }
+            },
+
+            // 第二阶段：魔法句子城堡（关卡5-7）
+            5: {
+                name: "5W1H提问词",
+                icon: "❓",
+                words: [
+                    { english: "who", phonetic: "/huː/", chinese: "谁", emoji: "👤" },
+                    { english: "what", phonetic: "/wɒt/", chinese: "什么", emoji: "❓" },
+                    { english: "when", phonetic: "/wen/", chinese: "什么时候", emoji: "🕐" },
+                    { english: "where", phonetic: "/weə(r)/", chinese: "在哪里", emoji: "📍" },
+                    { english: "how", phonetic: "/haʊ/", chinese: "怎么样", emoji: "🤔" }
+                ],
+                sentences: [
+                    { english: "Who is this?", chinese: "这是谁？" },
+                    { english: "What is this?", chinese: "这是什么？" },
+                    { english: "When is your birthday?", chinese: "你什么时候生日？" },
+                    { english: "Where is the cat?", chinese: "猫在哪里？" }
+                ],
+                grammar: {
+                    rule: "特殊疑问句结构",
+                    examples: [
+                        "Who + be + 主语?",
+                        "What + be + 主语?",
+                        "Where + be + 主语?",
+                        "When + be + 主语?"
+                    ]
+                }
+            },
+
+            6: {
+                name: "基础句型",
+                icon: "📝",
+                words: [
+                    { english: "I", phonetic: "/aɪ/", chinese: "我", emoji: "👆" },
+                    { english: "you", phonetic: "/juː/", chinese: "你", emoji: "👉" },
+                    { english: "he", phonetic: "/hiː/", chinese: "他", emoji: "👨" },
+                    { english: "she", phonetic: "/ʃiː/", chinese: "她", emoji: "👩" },
+                    { english: "it", phonetic: "/ɪt/", chinese: "它", emoji: "🐾" },
+                    { english: "run", phonetic: "/rʌn/", chinese: "跑", emoji: "🏃" },
+                    { english: "jump", phonetic: "/dʒʌmp/", chinese: "跳", emoji: "🦘" },
+                    { english: "eat", phonetic: "/iːt/", chinese: "吃", emoji: "🍴" },
+                    { english: "play", phonetic: "/pleɪ/", chinese: "玩", emoji: "🎮" }
+                ],
+                sentences: [
+                    { english: "I am a student.", chinese: "我是学生。" },
+                    { english: "You are happy.", chinese: "你是开心的。" },
+                    { english: "He is a boy.", chinese: "他是一个男孩。" },
+                    { english: "She can run and jump.", chinese: "她会跑和跳。" }
+                ],
+                grammar: {
+                    rule: "主谓一致规则",
+                    examples: [
+                        "I am + 名词/形容词",
+                        "You/We/They are + 名词/形容词",
+                        "He/She/It is + 名词/形容词"
+                    ]
+                }
+            },
+
+            7: {
+                name: "提问句",
+                icon: "🙋",
+                words: [
+                    { english: "is", phonetic: "/ɪz/", chinese: "是", emoji: "✅" },
+                    { english: "this", phonetic: "/ðɪs/", chinese: "这个", emoji: "👆" },
+                    { english: "that", phonetic: "/ðæt/", chinese: "那个", emoji: "👉" },
+                    { english: "your", phonetic: "/jɔː(r)/", chinese: "你的", emoji: "🫵" },
+                    { english: "birthday", phonetic: "/ˈbɜːθdeɪ/", chinese: "生日", emoji: "🎂" },
+                    { english: "under", phonetic: "/ˈʌndə(r)/", chinese: "在...下面", emoji: "⬇️" },
+                    { english: "sad", phonetic: "/sæd/", chinese: "伤心的", emoji: "😢" },
+                    { english: "happy", phonetic: "/ˈhæpi/", chinese: "开心的", emoji: "😊" }
+                ],
+                sentences: [
+                    { english: "Is this your book?", chinese: "这是你的书吗？" },
+                    { english: "Where is your ball?", chinese: "你的球在哪里？" },
+                    { english: "When is your birthday?", chinese: "你什么时候生日？" },
+                    { english: "Are you sad or happy?", chinese: "你是伤心还是开心？" }
+                ],
+                grammar: {
+                    rule: "一般疑问句",
+                    examples: [
+                        "Be + 主语 + ...?",
+                        "Is this your ...?",
+                        "Where is ...?",
+                        "Are you ... or ...?"
+                    ]
+                }
+            },
+
+            // 第三阶段：快乐小镇（关卡8-10）
+            8: {
+                name: "打招呼",
+                icon: "👋",
+                words: [
+                    { english: "hello", phonetic: "/həˈləʊ/", chinese: "你好", emoji: "👋" },
+                    { english: "hi", phonetic: "/haɪ/", chinese: "嗨", emoji: "👋" },
+                    { english: "good morning", phonetic: "/gʊd ˈmɔːnɪŋ/", chinese: "早上好", emoji: "🌅" },
+                    { english: "name", phonetic: "/neɪm/", chinese: "名字", emoji: "📝" },
+                    { english: "nice", phonetic: "/naɪs/", chinese: "令人愉快的", emoji: "😊" },
+                    { english: "from", phonetic: "/frɒm/", chinese: "来自", emoji: "📍" },
+                    { english: "Shanghai", phonetic: "/ʃæŋˈhaɪ/", chinese: "上海", emoji: "🏙️" },
+                    { english: "Beijing", phonetic: "/beɪˈdʒɪŋ/", chinese: "北京", emoji: "🏛️" }
+                ],
+                sentences: [
+                    { english: "Hello! My name is Tom.", chinese: "你好！我的名字是汤姆。" },
+                    { english: "Hi! Nice to meet you.", chinese: "嗨！很高兴认识你。" },
+                    { english: "Good morning, mom!", chinese: "早上好，妈妈！" },
+                    { english: "I am from Shanghai.", chinese: "我来自上海。" }
+                ],
+                grammar: {
+                    rule: "自我介绍句型",
+                    examples: [
+                        "Hello/Hi! 打招呼",
+                        "My name is ... 自我介绍",
+                        "Nice to meet you. 认识你很高兴",
+                        "I am from ... 来自哪里"
+                    ]
+                }
+            },
+
+            9: {
+                name: "指认事物",
+                icon: "👆",
+                words: [
+                    { english: "this", phonetic: "/ðɪs/", chinese: "这个", emoji: "👆" },
+                    { english: "that", phonetic: "/ðæt/", chinese: "那个", emoji: "👉" },
+                    { english: "mom", phonetic: "/mɒm/", chinese: "妈妈", emoji: "👩" },
+                    { english: "dad", phonetic: "/dæd/", chinese: "爸爸", emoji: "👨" },
+                    { english: "grandma", phonetic: "/ˈgrændmɑː/", chinese: "奶奶/外婆", emoji: "👵" },
+                    { english: "grandpa", phonetic: "/ˈgrændpɑː/", chinese: "爷爷/外公", emoji: "👴" },
+                    { english: "pencil", phonetic: "/ˈpensl/", chinese: "铅笔", emoji: "✏️" },
+                    { english: "bird", phonetic: "/bɜːd/", chinese: "鸟", emoji: "🐦" }
+                ],
+                sentences: [
+                    { english: "This is my mom.", chinese: "这是我的妈妈。" },
+                    { english: "That is a bird.", chinese: "那是一只鸟。" },
+                    { english: "This is my pencil.", chinese: "这是我的铅笔。" },
+                    { english: "That is a tree.", chinese: "那是一棵树。" }
+                ],
+                grammar: {
+                    rule: "This/That 句型",
+                    examples: [
+                        "This is + 近处的人/物",
+                        "That is + 远处的人/物",
+                        "This is my ...",
+                        "That is a/an ..."
+                    ]
+                }
+            },
+
+            10: {
+                name: "点餐",
+                icon: "🍦",
+                words: [
+                    { english: "ice cream", phonetic: "/ˌaɪs ˈkriːm/", chinese: "冰淇淋", emoji: "🍦" },
+                    { english: "chocolate", phonetic: "/ˈtʃɒklət/", chinese: "巧克力", emoji: "🍫" },
+                    { english: "strawberry", phonetic: "/ˈstrɔːbəri/", chinese: "草莓", emoji: "🍓" },
+                    { english: "vanilla", phonetic: "/vəˈnɪlə/", chinese: "香草", emoji: "🍦" },
+                    { english: "want", phonetic: "/wɒnt/", chinese: "想要", emoji: "💭" },
+                    { english: "please", phonetic: "/pliːz/", chinese: "请", emoji: "🙏" },
+                    { english: "thank you", phonetic: "/θæŋk juː/", chinese: "谢谢", emoji: "🙏" },
+                    { english: "yuan", phonetic: "/juˈɑːn/", chinese: "元", emoji: "💰" }
+                ],
+                sentences: [
+                    { english: "I want ice cream, please.", chinese: "我想要冰淇淋，谢谢。" },
+                    { english: "I like chocolate ice cream.", chinese: "我喜欢巧克力冰淇淋。" },
+                    { english: "How much is this?", chinese: "这个多少钱？" },
+                    { english: "Thank you very much.", chinese: "非常感谢。" }
+                ],
+                grammar: {
+                    rule: "点餐句型",
+                    examples: [
+                        "I want + 食物",
+                        "I would like + 食物",
+                        "How much is ...?",
+                        "Thank you."
+                    ]
+                }
+            },
+
+            // 第四阶段：单词动物园（关卡11-15）
+            11: {
+                name: "冠词",
+                icon: "📖",
+                words: [
+                    { english: "a bird", phonetic: "/ə bɜːd/", chinese: "一只鸟", emoji: "🐦" },
+                    { english: "an egg", phonetic: "/æn eg/", chinese: "一个鸡蛋", emoji: "🥚" },
+                    { english: "an apple", phonetic: "/æn æpl/", chinese: "一个苹果", emoji: "🍎" },
+                    { english: "an orange", phonetic: "/æn ˈɒrɪndʒ/", chinese: "一个橙子", emoji: "🍊" },
+                    { english: "the door", phonetic: "/ðə dɔː(r)/", chinese: "门", emoji: "🚪" },
+                    { english: "the cat", phonetic: "/ðə kæt/", chinese: "猫", emoji: "🐱" },
+                    { english: "the sun", phonetic: "/ðə sʌn/", chinese: "太阳", emoji: "☀️" },
+                    { english: "the moon", phonetic: "/ðə muːn/", chinese: "月亮", emoji: "🌙" }
+                ],
+                sentences: [
+                    { english: "I see a bird. The bird is blue.", chinese: "我看到一只鸟。那只鸟是蓝色的。" },
+                    { english: "An apple is red.", chinese: "一个苹果是红色的。" },
+                    { english: "The sun is hot.", chinese: "太阳很热。" },
+                    { english: "Look at the moon!", chinese: "看月亮！" }
+                ],
+                grammar: {
+                    rule: "冠词A/An/The",
+                    examples: [
+                        "A + 辅音开头的单词",
+                        "An + 元音开头的单词",
+                        "The + 特指的人或物",
+                        "第二次提到用The"
+                    ]
+                }
+            },
+
+            12: {
+                name: "单复数",
+                icon: "🔢",
+                words: [
+                    { english: "cats", phonetic: "/kæts/", chinese: "猫（复数）", emoji: "🐱🐱" },
+                    { english: "dogs", phonetic: "/dɒgz/", chinese: "狗（复数）", emoji: "🐕🐕" },
+                    { english: "books", phonetic: "/bʊks/", chinese: "书（复数）", emoji: "📚" },
+                    { english: "buses", phonetic: "/ˈbʌsɪz/", chinese: "公共汽车", emoji: "🚌" },
+                    { english: "boxes", phonetic: "/ˈbɒksɪz/", chinese: "盒子", emoji: "📦" },
+                    { english: "children", phonetic: "/ˈtʃɪldrən/", chinese: "孩子（复数）", emoji: "👶👶" },
+                    { english: "feet", phonetic: "/fiːt/", chinese: "脚（复数）", emoji: "🦶" },
+                    { english: "men", phonetic: "/men/", chinese: "男人（复数）", emoji: "👨👨" }
+                ],
+                sentences: [
+                    { english: "I see two cats.", chinese: "我看到两只猫。" },
+                    { english: "Three buses are here.", chinese: "三辆公共汽车在这里。" },
+                    { english: "Children like to play.", chinese: "孩子们喜欢玩。" },
+                    { english: "Men can run fast.", chinese: "男人们跑得快。" }
+                ],
+                grammar: {
+                    rule: "名词复数规则",
+                    examples: [
+                        "一般+s: cat→cats",
+                        "s/x/sh/ch结尾+es: bus→buses",
+                        "特殊: child→children, foot→feet",
+                        "不变: fish→fish, sheep→sheep"
+                    ]
+                }
+            },
+
+            13: {
+                name: "动词",
+                icon: "🏃",
+                words: [
+                    { english: "run", phonetic: "/rʌn/", chinese: "跑", emoji: "🏃" },
+                    { english: "walk", phonetic: "/wɔːk/", chinese: "走", emoji: "🚶" },
+                    { english: "jump", phonetic: "/dʒʌmp/", chinese: "跳", emoji: "🦘" },
+                    { english: "swim", phonetic: "/swɪm/", chinese: "游泳", emoji: "🏊" },
+                    { english: "eat", phonetic: "/iːt/", chinese: "吃", emoji: "🍴" },
+                    { english: "drink", phonetic: "/drɪŋk/", chinese: "喝", emoji: "🥤" },
+                    { english: "have", phonetic: "/hæv/", chinese: "有", emoji: "✋" },
+                    { english: "like", phonetic: "/laɪk/", chinese: "喜欢", emoji: "❤️" }
+                ],
+                sentences: [
+                    { english: "I run every day.", chinese: "我每天都跑。" },
+                    { english: "He walks to school.", chinese: "他走去学校。" },
+                    { english: "She can swim very well.", chinese: "她游泳非常好。" },
+                    { english: "We like to eat apples.", chinese: "我们喜欢吃苹果。" }
+                ],
+                grammar: {
+                    rule: "动词第三人称变化",
+                    examples: [
+                        "I run → He runS",
+                        "I eat → She eatS",
+                        "I have → He haS",
+                        "主语是He/She/It时，动词加s"
+                    ]
+                }
+            },
+
+            14: {
+                name: "形容词",
+                icon: "🎨",
+                words: [
+                    { english: "red", phonetic: "/red/", chinese: "红色", emoji: "🔴" },
+                    { english: "blue", phonetic: "/bluː/", chinese: "蓝色", emoji: "🔵" },
+                    { english: "green", phonetic: "/griːn/", chinese: "绿色", emoji: "🟢" },
+                    { english: "big", phonetic: "/bɪg/", chinese: "大", emoji: "🐘" },
+                    { english: "small", phonetic: "/smɔːl/", chinese: "小", emoji: "🐭" },
+                    { english: "cute", phonetic: "/kjuːt/", chinese: "可爱的", emoji: "🐱" },
+                    { english: "beautiful", phonetic: "/ˈbjuːtɪfl/", chinese: "美丽的", emoji: "🌸" },
+                    { english: "fast", phonetic: "/fɑːst/", chinese: "快的", emoji: "⚡" }
+                ],
+                sentences: [
+                    { english: "The red apple is sweet.", chinese: "红苹果很甜。" },
+                    { english: "A big elephant is here.", chinese: "一头大象在这里。" },
+                    { english: "The small cat is cute.", chinese: "小猫很可爱。" },
+                    { english: "She is beautiful.", chinese: "她很美丽。" }
+                ],
+                grammar: {
+                    rule: "形容词位置",
+                    examples: [
+                        "形容词 + 名词",
+                        "a red apple",
+                        "a big elephant",
+                        "a cute cat"
+                    ]
+                }
+            },
+
+            15: {
+                name: "副词",
+                icon: "⚡",
+                words: [
+                    { english: "slowly", phonetic: "/ˈsləʊli/", chinese: "慢慢地", emoji: "🐢" },
+                    { english: "quickly", phonetic: "/ˈkwɪkli/", chinese: "快速地", emoji: "🐇" },
+                    { english: "happily", phonetic: "/ˈhæpili/", chinese: "开心地", emoji: "😊" },
+                    { english: "well", phonetic: "/wel/", chinese: "好地", emoji: "👍" },
+                    { english: "loudly", phonetic: "/ˈlaʊdli/", chinese: "大声地", emoji: "📢" }
+                ],
+                sentences: [
+                    { english: "The turtle walks slowly.", chinese: "乌龟慢慢地走。" },
+                    { english: "The rabbit runs quickly.", chinese: "兔子快速地跑。" },
+                    { english: "She sings happily.", chinese: "她开心地唱歌。" },
+                    { english: "He plays football well.", chinese: "他足球踢得好。" }
+                ],
+                grammar: {
+                    rule: "副词用法",
+                    examples: [
+                        "slow → slowly (加ly)",
+                        "quick → quickly (加ly)",
+                        "happy → happily (加ly)",
+                        "good → well (特殊变化)"
+                    ]
+                }
+            },
+
+            // 第五阶段：时间山谷（关卡16-18）
+            16: {
+                name: "时间表达",
+                icon: "⏰",
+                words: [
+                    { english: "o'clock", phonetic: "/əˈklɒk/", chinese: "...点钟", emoji: "🕐" },
+                    { english: "morning", phonetic: "/ˈmɔːnɪŋ/", chinese: "早上", emoji: "🌅" },
+                    { english: "afternoon", phonetic: "/ˌɑːftəˈnuːn/", chinese: "下午", emoji: "☀️" },
+                    { english: "evening", phonetic: "/ˈiːvnɪŋ/", chinese: "晚上", emoji: "🌆" },
+                    { english: "night", phonetic: "/naɪt/", chinese: "夜晚", emoji: "🌙" },
+                    { english: "Monday", phonetic: "/ˈmʌndeɪ/", chinese: "周一", emoji: "📅" },
+                    { english: "today", phonetic: "/təˈdeɪ/", chinese: "今天", emoji: "📆" },
+                    { english: "tomorrow", phonetic: "/təˈmɒrəʊ/", chinese: "明天", emoji: "📅" }
+                ],
+                sentences: [
+                    { english: "It's three o'clock.", chinese: "现在是三点。" },
+                    { english: "Good morning!", chinese: "早上好！" },
+                    { english: "I study in the afternoon.", chinese: "我在下午学习。" },
+                    { english: "See you tomorrow.", chinese: "明天见。" }
+                ],
+                grammar: {
+                    rule: "时间表达方式",
+                    examples: [
+                        "It's + o'clock (整点)",
+                        "Good + 时间 (问候)",
+                        "in the + 时间段 (时间段)",
+                        "on + 星期 (具体某天)"
+                    ]
+                }
+            },
+
+            17: {
+                name: "介词",
+                icon: "📍",
+                words: [
+                    { english: "in", phonetic: "/ɪn/", chinese: "在...里面", emoji: "📦" },
+                    { english: "on", phonetic: "/ɒn/", chinese: "在...上面", emoji: "📚" },
+                    { english: "under", phonetic: "/ˈʌndə(r)/", chinese: "在...下面", emoji: "⬇️" },
+                    { english: "near", phonetic: "/nɪə(r)/", chinese: "在...附近", emoji: "📍" },
+                    { english: "at", phonetic: "/æt/", chinese: "在...", emoji: "📍" }
+                ],
+                sentences: [
+                    { english: "The cat is in the box.", chinese: "猫在盒子里。" },
+                    { english: "The book is on the table.", chinese: "书在桌子上。" },
+                    { english: "The ball is under the chair.", chinese: "球在椅子下面。" },
+                    { english: "I am at school.", chinese: "我在学校。" }
+                ],
+                grammar: {
+                    rule: "介词使用规则",
+                    examples: [
+                        "in + 大地点 (in the box, in China)",
+                        "on + 表面 (on the table, on the wall)",
+                        "under + 下面 (under the chair)",
+                        "at + 具体地点 (at school, at home)"
+                    ]
+                }
+            },
+
+            18: {
+                name: "连词",
+                icon: "🔗",
+                words: [
+                    { english: "and", phonetic: "/ænd/", chinese: "和", emoji: "🤝" },
+                    { english: "but", phonetic: "/bʌt/", chinese: "但是", emoji: "🤔" },
+                    { english: "or", phonetic: "/ɔː(r)/", chinese: "或者", emoji: "❓" },
+                    { english: "because", phonetic: "/bɪˈkɒz/", chinese: "因为", emoji: "💡" },
+                    { english: "so", phonetic: "/səʊ/", chinese: "所以", emoji: "➡️" }
+                ],
+                sentences: [
+                    { english: "I like apples and bananas.", chinese: "我喜欢苹果和香蕉。" },
+                    { english: "It is sunny but cold.", chinese: "天气晴朗但是冷。" },
+                    { english: "Do you want juice or milk?", chinese: "你要果汁还是牛奶？" },
+                    { english: "I am happy, so I smile.", chinese: "我很开心，所以我笑。" }
+                ],
+                grammar: {
+                    rule: "连词用法",
+                    examples: [
+                        "and (并列关系)",
+                        "but (转折关系)",
+                        "or (选择关系)",
+                        "because/so (因果关系)"
+                    ]
+                }
+            },
+
+            // 第六阶段：故事花园（关卡19-20）
+            19: {
+                name: "综合创作",
+                icon: "✍️",
+                words: [
+                    { english: "get up", phonetic: "/get ʌp/", chinese: "起床", emoji: "🛏️" },
+                    { english: "breakfast", phonetic: "/ˈbrekfəst/", chinese: "早餐", emoji: "🍳" },
+                    { english: "go to school", phonetic: "/gəʊ tuː skuːl/", chinese: "去学校", emoji: "🏫" },
+                    { english: "lunch", phonetic: "/lʌntʃ/", chinese: "午餐", emoji: "🥗" },
+                    { english: "homework", phonetic: "/ˈhəʊmwɜːk/", chinese: "作业", emoji: "📝" },
+                    { english: "watch TV", phonetic: "/wɒtʃ ˌtiː ˈviː/", chinese: "看电视", emoji: "📺" },
+                    { english: "go to bed", phonetic: "/gəʊ tuː bed/", chinese: "睡觉", emoji: "😴" },
+                    { english: "excited", phonetic: "/ɪkˈsaɪtɪd/", chinese: "兴奋的", emoji: "🤩" }
+                ],
+                sentences: [
+                    { english: "I get up at 7 o'clock.", chinese: "我7点起床。" },
+                    { english: "I eat breakfast with my family.", chinese: "我和家人一起吃早餐。" },
+                    { english: "I go to school in the morning.", chinese: "我早上上学。" },
+                    { english: "I do my homework in the evening.", chinese: "我在晚上做作业。" }
+                ],
+                grammar: {
+                    rule: "日常活动描述",
+                    examples: [
+                        "使用时间介词: at 7 o'clock, in the morning",
+                        "使用动词短语: get up, go to school",
+                        "使用连词: with, and",
+                        "描述一天的流程"
+                    ]
+                }
+            },
+
+            20: {
+                name: "庆功会",
+                icon: "🏆",
+                words: [
+                    { english: "certificate", phonetic: "/səˈtɪfɪkət/", chinese: "证书", emoji: "📜" },
+                    { english: "award", phonetic: "/əˈwɔːd/", chinese: "奖赏", emoji: "🏅" },
+                    { english: "brave", phonetic: "/breɪv/", chinese: "勇敢的", emoji: "💪" },
+                    { english: "excellent", phonetic: "/ˈeksələnt/", chinese: "优秀的", emoji: "⭐" },
+                    { english: "master", phonetic: "/ˈmɑːstə(r)/", chinese: "大师", emoji: "👑" },
+                    { english: "explorer", phonetic: "/ɪkˈsplɔːrə(r)/", chinese: "探险家", emoji: "🗺️" },
+                    { english: "amazing", phonetic: "/əˈmeɪzɪŋ/", chinese: "了不起的", emoji: "🎉" },
+                    { english: "congratulations", phonetic: "/kənˌɡrætʃuˈleɪʃnz/", chinese: "恭喜", emoji: "🎊" }
+                ],
+                sentences: [
+                    { english: "You are an excellent student!", chinese: "你是一个优秀的学生！" },
+                    { english: "Congratulations on your certificate!", chinese: "恭喜你获得证书！" },
+                    { english: "You are a brave English explorer!", chinese: "你是一个勇敢的英语探险家！" },
+                    { english: "You are a master of English!", chinese: "你是英语大师！" }
+                ],
+                grammar: {
+                    rule: "赞美与祝贺",
+                    examples: [
+                        "You are + 形容词",
+                        "Congratulations on + 名词",
+                        "You are a/an + 名词",
+                        "表达赞美和鼓励"
+                    ]
+                }
+            }
+        };
+
+        // 用户进度
+        let userProgress = {
+            completedLevels: [],
+            currentLevel: 1,
+            masteredWords: [],
+            totalStudyTime: 0,
+            correctAnswers: 0,
+            totalAnswers: 0,
+            stars: {}
+        };
+
+        // 当前状态
+        let currentSection = 'levels';
+        let currentLevel = 1;
+        let currentWordIndex = 0;
+        let currentQuestionIndex = 0;
+        let startTime = null;
+
+        // ==================== 初始化 ====================
+        
+        function init() {
+            loadProgress();
+            renderLevelMaps();
+            updateParentDashboard();
+        }
+
+        // 加载进度
+        function loadProgress() {
+            const saved = localStorage.getItem('happyEnglishProgress');
+            if (saved) {
+                userProgress = JSON.parse(saved);
+            }
+        }
+
+        // 保存进度
+        function saveProgress() {
+            localStorage.setItem('happyEnglishProgress', JSON.stringify(userProgress));
+            updateParentDashboard();
+        }
+
+        // ==================== 界面渲染 ====================
+        
+        // 渲染关卡地图
+        function renderLevelMaps() {
+            const stages = [
+                { mapId: 'level-map-1', start: 1, end: 4 },
+                { mapId: 'level-map-2', start: 5, end: 7 },
+                { mapId: 'level-map-3', start: 8, end: 10 },
+                { mapId: 'level-map-4', start: 11, end: 15 },
+                { mapId: 'level-map-5', start: 16, end: 18 },
+                { mapId: 'level-map-6', start: 19, end: 20 }
+            ];
+
+            stages.forEach(stage => {
+                const mapElement = document.getElementById(stage.mapId);
+                mapElement.innerHTML = '';
+                
+                for (let i = stage.start; i <= stage.end; i++) {
+                    const level = levelData[i];
+                    const isCompleted = userProgress.completedLevels.includes(i);
+                    const isLocked = i > userProgress.currentLevel;
+                    const stars = userProgress.stars[i] || 0;
+
+                    const node = document.createElement('div');
+                    node.className = `level-node ${isCompleted ? 'completed' : ''} ${isLocked ? 'locked' : ''} ${i === userProgress.currentLevel ? 'active' : ''}`;
+                    node.innerHTML = `
+                        <div class="level-number">${i}</div>
+                        <div class="level-name">${level.icon} ${level.name}</div>
+                        <div class="level-stars">${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}</div>
+                    `;
+                    
+                    if (!isLocked) {
+                        node.onclick = () => selectLevel(i);
+                    }
+                    
+                    mapElement.appendChild(node);
+                }
+            });
+        }
+
+        // 切换内容区域
+        function showSection(section) {
+            currentSection = section;
+            
+            // 更新导航栏
+            document.querySelectorAll('.nav-tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // 更新内容区域
+            document.querySelectorAll('.content-section').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(section).classList.add('active');
+        }
+
+        // ==================== 关卡选择 ====================
+        
+        function selectLevel(level) {
+            currentLevel = level;
+            
+            // 更新UI
+            document.querySelectorAll('.level-node').forEach(node => {
+                node.classList.remove('active');
+            });
+            
+            // 跳转到学习区域
+            showLearningArea();
+        }
+
+        function showLearningArea() {
+            const level = levelData[currentLevel];
+            const learningContent = document.getElementById('learning-content');
+            
+            learningContent.innerHTML = `
+                <h3 style="color: #667eea; margin-bottom: 20px;">${level.icon} 第${currentLevel}关: ${level.name}</h3>
+                
+                <h4 style="color: #333; margin-bottom: 15px;">📚 单词学习</h4>
+                <div class="word-grid" id="word-grid">
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="startGame()">🎮 开始游戏</button>
+                    <button class="btn btn-secondary" onclick="showGrammar()">📖 语法学习</button>
+                </div>
+            `;
+            
+            // 渲染单词卡片
+            const wordGrid = document.getElementById('word-grid');
+            level.words.forEach((word, index) => {
+                const card = document.createElement('div');
+                card.className = `word-card ${userProgress.masteredWords.includes(`${currentLevel}-${word.english}`) ? 'mastered' : ''}`;
+                card.innerHTML = `
+                    <div class="word-emoji">${word.emoji}</div>
+                    <div class="word-english">${word.english}</div>
+                    <div class="word-phonetic">${word.phonetic}</div>
+                    <div class="word-chinese">${word.chinese}</div>
+                `;
+                card.onclick = () => speakWord(word.english);
+                wordGrid.appendChild(card);
+            });
+            
+            // 自动切换到学习区域
+            showSection('learning');
+        }
+
+        // ==================== 游戏功能 ====================
+        
+        function startGame() {
+            const level = levelData[currentLevel];
+            const gameContent = document.getElementById('game-content');
+            
+            gameContent.innerHTML = `
+                <h3 style="color: #667eea; margin-bottom: 20px;">${level.icon} 第${currentLevel}关: ${level.name} - 游戏闯关</h3>
+                
+                <div class="game-area" id="game-area">
+                </div>
+                
+                <div style="text-align: center; margin-top: 20px;">
+                    <button class="btn btn-secondary" onclick="showLearningArea()">🔙 返回学习</button>
+                </div>
+            `;
+            
+            showSection('games');
+            currentQuestionIndex = 0;
+            startTime = Date.now();
+            showNextQuestion();
+        }
+
+        function showNextQuestion() {
+            const level = levelData[currentLevel];
+            const gameArea = document.getElementById('game-area');
+            
+            if (currentQuestionIndex >= level.words.length) {
+                // 游戏结束
+                endGame();
+                return;
+            }
+            
+            const currentWord = level.words[currentQuestionIndex];
+            const wrongAnswers = level.words
+                .filter(w => w.english !== currentWord.english)
+                .sort(() => Math.random() - 0.5)
+                .slice(0, 3);
+            
+            const options = [currentWord, ...wrongAnswers].sort(() => Math.random() - 0.5);
+            
+            gameArea.innerHTML = `
+                <div class="progress-text">进度: ${currentQuestionIndex + 1} / ${level.words.length}</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" style="width: ${((currentQuestionIndex + 1) / level.words.length) * 100}%"></div>
+                </div>
+                
+                <div class="game-question">
+                    ${currentWord.emoji} "${currentWord.chinese}" 的英文是什么？
+                </div>
+                
+                <div class="game-options">
+                    ${options.map(opt => `
+                        <div class="game-option" onclick="checkAnswer('${opt.english}', '${currentWord.english}', this)">
+                            ${opt.english}
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            
+            // 自动发音
+            speakWord(currentWord.english);
+        }
+
+        function checkAnswer(selected, correct, element) {
+            userProgress.totalAnswers++;
+            
+            if (selected === correct) {
+                userProgress.correctAnswers++;
+                element.classList.add('correct');
+                
+                // 标记为已掌握
+                if (!userProgress.masteredWords.includes(`${currentLevel}-${correct}`)) {
+                    userProgress.masteredWords.push(`${currentLevel}-${correct}`);
+                }
+                
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    showNextQuestion();
+                }, 1000);
+            } else {
+                element.classList.add('wrong');
+                speakWord("Wrong. Try again.");
+            }
+            
+            saveProgress();
+        }
+
+        function endGame() {
+            const level = levelData[currentLevel];
+            const accuracy = Math.round((userProgress.correctAnswers / userProgress.totalAnswers) * 100);
+            const stars = accuracy >= 80 ? 3 : accuracy >= 60 ? 2 : 1;
+            
+            // 更新关卡进度
+            if (!userProgress.completedLevels.includes(currentLevel)) {
+                userProgress.completedLevels.push(currentLevel);
+            }
+            
+            // 保存星星
+            userProgress.stars[currentLevel] = Math.max(userProgress.stars[currentLevel] || 0, stars);
+            
+            // 解锁下一关
+            if (currentLevel === userProgress.currentLevel && currentLevel < 20) {
+                userProgress.currentLevel++;
+            }
+            
+            // 计算学习时间
+            if (startTime) {
+                userProgress.totalStudyTime += Math.round((Date.now() - startTime) / 60000);
+            }
+            
+            saveProgress();
+            renderLevelMaps();
+            
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div style="text-align: center; padding: 50px 20px;">
+                    <div style="font-size: 4em; margin-bottom: 20px;">🎉</div>
+                    <h2 style="color: #667eea; margin-bottom: 20px;">恭喜完成！</h2>
+                    <p style="font-size: 1.5em; margin-bottom: 30px;">
+                        正确率: ${accuracy}%<br>
+                        获得: ${'⭐'.repeat(stars)}${'☆'.repeat(3 - stars)}
+                    </p>
+                    
+                    <div style="margin-bottom: 30px;">
+                        <p style="font-size: 1.2em; color: #666;">
+                            ${accuracy >= 90 ? '太棒了！你是英语小天才！' : 
+                              accuracy >= 70 ? '表现不错！继续加油！' : 
+                              '还需要努力哦，再试一次吧！'}
+                        </p>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="showLearningArea()">🔙 返回学习</button>
+                    ${currentLevel < 20 ? `<button class="btn btn-success" onclick="selectLevel(${currentLevel + 1})">➡️ 下一关</button>` : 
+                                        `<button class="btn btn-success" onclick="showFinalCertificate()">🏆 查看证书</button>`}
+                </div>
+            `;
+        }
+
+        function showFinalCertificate() {
+            const gameContent = document.getElementById('game-content');
+            gameContent.innerHTML = `
+                <div style="text-align: center; padding: 50px 20px;">
+                    <div style="font-size: 4em; margin-bottom: 20px;">🏆</div>
+                    <h2 style="color: #667eea; margin-bottom: 20px;">恭喜你完成所有关卡！</h2>
+                    <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; margin: 20px auto; max-width: 600px;">
+                        <h3 style="color: #333; margin-bottom: 20px;">📜 英语探险大师证书</h3>
+                        <p style="font-size: 1.2em; margin-bottom: 15px;">
+                            兹证明你已完成"快乐英语探险队"全部20关学习，
+                        </p>
+                        <p style="font-size: 1.2em; margin-bottom: 15px;">
+                            掌握了<span style="color: #667eea; font-weight: bold;">${userProgress.masteredWords.length}</span>个单词，
+                        </p>
+                        <p style="font-size: 1.2em; margin-bottom: 20px;">
+                            获得<span style="color: #667eea; font-weight: bold;">${Object.values(userProgress.stars).reduce((a, b) => a + b, 0)}</span>颗星星！
+                        </p>
+                        <p style="color: #666;">
+                            你已经成为一名优秀的英语探险家！
+                        </p>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="showLevelMap()">🗺️ 返回关卡地图</button>
+                    <button class="btn btn-secondary" onclick="resetProgress()">🔄 重新开始</button>
+                </div>
+            `;
+        }
+
+        // ==================== 语法功能 ====================
+        
+        function showGrammar() {
+            const level = levelData[currentLevel];
+            const grammarContent = document.getElementById('grammar-content');
+            
+            grammarContent.innerHTML = `
+                <h3 style="color: #667eea; margin-bottom: 20px;">${level.icon} 第${currentLevel}关: ${level.name} - 语法学习</h3>
+                
+                <div style="background: #f8f9fa; padding: 30px; border-radius: 15px; margin-bottom: 30px;">
+                    <h4 style="color: #333; margin-bottom: 15px;">📖 ${level.grammar.rule}</h4>
+                    <ul style="list-style: none; padding: 0;">
+                        ${level.grammar.examples.map(ex => `
+                            <li style="padding: 10px; margin-bottom: 10px; background: white; border-radius: 10px;">
+                                ${ex}
+                            </li>
+                        `).join('')}
+                    </ul>
+                </div>
+                
+                <h4 style="color: #333; margin-bottom: 15px;">💬 句子练习</h4>
+                <div style="display: grid; gap: 15px;">
+                    ${level.sentences.map((sentence, index) => `
+                        <div style="background: #f8f9fa; padding: 20px; border-radius: 15px;">
+                            <p style="font-size: 1.3em; margin-bottom: 10px; color: #333;">${sentence.english}</p>
+                            <p style="color: #666;">${sentence.chinese}</p>
+                            <button class="btn btn-secondary" style="margin-top: 10px;" onclick="speakWord('${sentence.english.replace(/'/g, "\\'")}')">🔊 听发音</button>
+                        </div>
+                    `).join('')}
+                </div>
+                
+                <div style="text-align: center; margin-top: 30px;">
+                    <button class="btn btn-primary" onclick="showLearningArea()">🔙 返回学习</button>
+                </div>
+            `;
+            
+            showSection('grammar');
+        }
+
+        // ==================== 家长端 ====================
+        
+        function updateParentDashboard() {
+            // 更新统计数据
+            document.getElementById('total-words').textContent = userProgress.masteredWords.length;
+            document.getElementById('total-time').textContent = userProgress.totalStudyTime;
+            document.getElementById('completed-levels').textContent = userProgress.completedLevels.length;
+            
+            const accuracy = userProgress.totalAnswers > 0 ? 
+                           Math.round((userProgress.correctAnswers / userProgress.totalAnswers) * 100) : 0;
+            document.getElementById('accuracy').textContent = accuracy + '%';
+            
+            // 更新总进度
+            const progress = Math.round((userProgress.completedLevels.length / 20) * 100);
+            document.getElementById('progress-text').textContent = `总进度: ${progress}%`;
+            document.getElementById('progress-fill').style.width = progress + '%';
+            
+            // 更新关卡进度
+            const levelProgress = document.getElementById('level-progress');
+            levelProgress.innerHTML = '';
+            for (let i = 1; i <= 20; i++) {
+                const isCompleted = userProgress.completedLevels.includes(i);
+                const stars = userProgress.stars[i] || 0;
+                
+                const card = document.createElement('div');
+                card.style.cssText = `
+                    background: ${isCompleted ? '#10b981' : '#e0e0e0'};
+                    color: ${isCompleted ? 'white' : '#333'};
+                    padding: 15px;
+                    border-radius: 10px;
+                    text-align: center;
+                `;
+                card.innerHTML = `
+                    <div style="font-weight: bold; margin-bottom: 5px;">${i}</div>
+                    <div style="font-size: 0.8em;">${'⭐'.repeat(stars)}</div>
+                `;
+                levelProgress.appendChild(card);
+            }
+        }
+
+        function resetProgress() {
+            if (confirm('确定要重置所有学习进度吗？')) {
+                localStorage.removeItem('happyEnglishProgress');
+                userProgress = {
+                    completedLevels: [],
+                    currentLevel: 1,
+                    masteredWords: [],
+                    totalStudyTime: 0,
+                    correctAnswers: 0,
+                    totalAnswers: 0,
+                    stars: {}
+                };
+                saveProgress();
+                renderLevelMaps();
+                updateParentDashboard();
+                alert('进度已重置！');
+            }
+        }
+
+        // ==================== 语音功能 ====================
+        
+        function speakWord(text) {
+            if ('speechSynthesis' in window) {
+                const utterance = new SpeechSynthesisUtterance(text);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.8;
+                speechSynthesis.speak(utterance);
+            }
+        }
+
+        // ==================== 启动应用 ====================
+        
+        init();
+    </script>
+</body>
+</html>
